@@ -1,0 +1,31 @@
+:root {
+    color-scheme: light dark;
+    --muted: light-dark(#57606a, #9aa4ae);
+    --line: light-dark(#d8dee4, #373e47);
+    --good: light-dark(#1a7f37, #57ab5a);
+    --waiting: light-dark(#8a5a00, #d4a72c);
+    --bad: light-dark(#b42318, #f47067);
+    font: 16px/1.5 system-ui, sans-serif;
+}
+
+main { max-width: 70rem; margin: 0 auto; padding: 2rem 1rem; }
+h1 { margin: 0; }
+#message { min-height: 1.5em; }
+
+.table { overflow-x: auto; }
+table { width: 100%; min-width: 55rem; border-collapse: collapse; }
+th, td { padding: .75rem .5rem; border-bottom: 1px solid var(--line); text-align: left; vertical-align: top; }
+thead th { color: var(--muted); font-size: .875rem; }
+tbody th { font-weight: 600; }
+small { display: block; color: var(--muted); font-weight: 400; }
+
+.nowrap { white-space: nowrap; }
+
+input, button { font: inherit; }
+input { width: 6rem; }
+.stock { display: flex; gap: .25rem; }
+
+[data-field="managingApi"] { text-transform: capitalize; }
+.status { font-weight: 600; color: var(--waiting); }
+.status[data-status="done"] { color: var(--good); }
+.status[data-status="parked"] { color: var(--bad); }

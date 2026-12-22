@@ -1,0 +1,2 @@
+# Runs may overlap: each one only takes jobs that no other run has claimed.
+* * * * * root /usr/local/bin/php /app/bin/console sync >/proc/1/fd/1 2>/proc/1/fd/2

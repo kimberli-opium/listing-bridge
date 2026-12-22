@@ -1,0 +1,70 @@
+# The passwords below are for local demo use only.
+name: listing-bridge
+
+x-app: &app
+  build: { context: ., target: app }
+  image: listing-bridge-app
+  environment: &environment
+    DB_HOST: db
+    DB_USER: listing_bridge
+    DB_PASSWORD: demo
+    DB_NAME: listing_bridge
+    EBAY_TRADING_URL: http://ebay:8080/ws/api.dll
+    EBAY_LISTING_URL: http://ebay:8080/graphql
+    EBAY_TOKEN: demo-token
+    EBAY_TIMEOUT_SECONDS: 5
+    WEB_USER: demo
+    WEB_PASSWORD: demo
+
+services:
+  db:
+    image: mariadb:11.4
+    environment:
+      MARIADB_RANDOM_ROOT_PASSWORD: "1"
+      MARIADB_DATABASE: listing_bridge
+      MARIADB_USER: listing_bridge
+      MARIADB_PASSWORD: demo
+    volumes:
+      - ./docker/db:/docker-entrypoint-initdb.d:ro
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--connect", "--innodb_initialized"]
+      interval: 2s
+      retries: 30
+
+  ebay:
+    <<: *app
+    command: ["php", "-S", "0.0.0.0:8080", "fake-ebay/index.php"]
+
+  setup:
+    <<: *app
+    command: ["sh", "-c", "bin/console migrate && bin/console seed"]
+    depends_on:
+      db: { condition: service_healthy }
+
+  web:
+    <<: *app
+    command: ["docker/web.sh"]
+    ports: ["127.0.0.1:8080:80"]
+    healthcheck:
+      test: ["CMD", "curl", "-s", "-o", "/dev/null", "http://localhost/"]
+      start_period: 30s
+      start_interval: 1s
+    depends_on:
+      setup: { condition: service_completed_successfully }
+
+  cron:
+    <<: *app
+    command: ["docker/cron.sh"]
+    depends_on:
+      setup: { condition: service_completed_successfully }
+      ebay: { condition: service_started }
+
+  test:
+    build: { context: ., target: dev }
+    profiles: [test]
+    command: ["composer", "check"]
+    environment:
+      <<: *environment
+      DB_NAME: listing_bridge_test
+    depends_on:
+      db: { condition: service_healthy }

@@ -1,0 +1,12 @@
+#!/usr/bin/env php
+<?php
+
+declare(strict_types=1);
+
+use ListingBridge\Cli\Console;
+use ListingBridge\Config;
+use ListingBridge\Container;
+
+require dirname(__DIR__) . '/vendor/autoload.php';
+
+exit(new Console(new Container(Config::fromEnvironment()))->run(array_slice($argv, 1)));

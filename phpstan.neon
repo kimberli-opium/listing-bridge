@@ -1,0 +1,9 @@
+parameters:
+    level: max
+    paths:
+        - bin/console
+        - fake-ebay
+        - public
+        - src
+        - templates
+        - tests
